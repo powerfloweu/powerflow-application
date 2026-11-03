@@ -5,10 +5,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, isConfigured } from "@/lib/supabase/server";
-import { dbSelect, dbPatch, dbInsert } from "@/lib/supabaseAdmin";
+import { dbSelect, dbPatch, dbInsert, dbDelete, deleteAuthUser } from "@/lib/supabaseAdmin";
 import { syncCoachQuantity } from "@/lib/coachBilling";
 import { effectiveTier, canAccessPR } from "@/lib/plan";
+import { stripe } from "@/lib/stripe";
 import type { AthleteProfile } from "@/lib/athlete";
+
+// Tables with a FK to profiles(id) that lacks ON DELETE CASCADE — must be
+// cleaned explicitly before the auth user is deleted, or the delete 500s on
+// a FK violation.
+const NON_CASCADING_RESULT_TABLES = ["acsi_results", "csai_results", "das_results", "sat_results"];
 
 const SELECT_COLS = [
   "id", "display_name", "avatar_url", "role", "coach_id", "coach_code", "coach_status", "coach_application", "meet_date", "meet_config",
@@ -328,6 +334,52 @@ export async function PATCH(req: NextRequest) {
     if (oldCoachId && oldCoachId !== newCoachId) {
       syncCoachQuantity(oldCoachId).catch((err) => console.error("[api/me] async operation failed", err));
     }
+  }
+
+  return NextResponse.json({ ok: true });
+}
+
+/**
+ * DELETE /api/me — self-service account deletion (App Store guideline 5.1.1(v)).
+ * Cancels any active Stripe subscription (own + coach-seat), hard-deletes the
+ * rows in tables that don't cascade from profiles, then deletes the auth user
+ * (which cascades the profile + all cascading rows).
+ */
+export async function DELETE() {
+  if (!isConfigured) return NextResponse.json({ error: "Auth not configured" }, { status: 503 });
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rows = await dbSelect<{
+    stripe_subscription_id: string | null;
+    stripe_coach_sub_id: string | null;
+  }>("profiles", {
+    id: `eq.${user.id}`,
+    select: "stripe_subscription_id,stripe_coach_sub_id",
+  });
+  const profile = rows[0];
+
+  for (const subId of [profile?.stripe_subscription_id, profile?.stripe_coach_sub_id]) {
+    if (!subId) continue;
+    try {
+      await stripe.subscriptions.cancel(subId);
+    } catch (err) {
+      // Already canceled/missing on Stripe's side — fine to proceed with deletion.
+      console.error("[api/me] DELETE stripe cancel failed", err);
+    }
+  }
+
+  for (const table of NON_CASCADING_RESULT_TABLES) {
+    await dbDelete(table, { user_id: user.id });
+  }
+
+  const deleted = await deleteAuthUser(user.id);
+  if (!deleted) {
+    return NextResponse.json(
+      { error: "Account deletion failed — please try again or contact support." },
+      { status: 500 },
+    );
   }
 
   return NextResponse.json({ ok: true });

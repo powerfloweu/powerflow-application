@@ -699,8 +699,22 @@ export default function YouPage() {
         <DevLogViewer />
       </Section>
 
+      {/* ── Legal ────────────────────────────────────────────── */}
+      <div className="flex items-center justify-center gap-4 mt-6 mb-2">
+        <Link href="/privacy" className="font-saira text-[11px] text-zinc-500 hover:text-zinc-300 transition">
+          Privacy Policy
+        </Link>
+        <span className="text-zinc-700">·</span>
+        <Link href="/terms" className="font-saira text-[11px] text-zinc-500 hover:text-zinc-300 transition">
+          Terms of Service
+        </Link>
+      </div>
+
       {/* ── Sign out ─────────────────────────────────────────── */}
       <SignOutButton />
+
+      {/* ── Delete account ──────────────────────────────────── */}
+      <DeleteAccountButton />
     </div>
   );
 }
@@ -1009,6 +1023,74 @@ function SignOutButton() {
     >
       {t("auth.signOut")}
     </button>
+  );
+}
+
+function DeleteAccountButton() {
+  const router = useRouter();
+  const { t } = useT();
+  const [confirming, setConfirming] = React.useState(false);
+  const [typed, setTyped] = React.useState("");
+  const [deleting, setDeleting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const doDelete = async () => {
+    setDeleting(true);
+    setError(null);
+    const res = await fetch("/api/me", { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? t("you.saveFailed"));
+      setDeleting(false);
+      return;
+    }
+    await fetch("/auth/sign-out", { method: "POST" });
+    router.replace("/auth/sign-in");
+  };
+
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="w-full mt-2 rounded-2xl border border-white/5 bg-surface-card py-4 font-saira text-sm text-zinc-500 hover:text-rose-400 hover:border-rose-500/20 transition"
+      >
+        {t("you.deleteAccount")}
+      </button>
+    );
+  }
+
+  return (
+    <div className="w-full mt-2 rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-5 space-y-3">
+      <p className="font-saira text-xs text-rose-300">{t("you.deleteAccountWarn")}</p>
+      <label className="block font-saira text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+        {t("you.deleteConfirm")}
+      </label>
+      <input
+        type="text"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        className="w-full rounded-xl border border-white/10 bg-surface-panel px-3 py-2 font-saira text-base sm:text-sm text-white focus:outline-none focus:border-rose-500/50"
+      />
+      {error && <p className="font-saira text-xs text-red-400">{error}</p>}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          disabled={typed !== "DELETE" || deleting}
+          onClick={doDelete}
+          className="rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 px-4 py-2 font-saira text-xs font-semibold uppercase tracking-[0.14em] text-white transition"
+        >
+          {deleting ? "…" : t("you.deleteAccount")}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setConfirming(false); setTyped(""); setError(null); }}
+          className="font-saira text-xs text-zinc-500 hover:text-zinc-300 transition"
+        >
+          {t("common.cancel")}
+        </button>
+      </div>
+    </div>
   );
 }
 

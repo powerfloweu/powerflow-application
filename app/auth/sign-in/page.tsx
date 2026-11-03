@@ -130,6 +130,15 @@ function SignInContent() {
           <br />
           {t("auth.privacyNote2")}
         </p>
+        <div className="mt-3 flex items-center justify-center gap-4">
+          <a href="/privacy" className="font-saira text-[11px] text-zinc-500 hover:text-zinc-300 transition">
+            Privacy Policy
+          </a>
+          <span className="text-zinc-700">·</span>
+          <a href="/terms" className="font-saira text-[11px] text-zinc-500 hover:text-zinc-300 transition">
+            Terms of Service
+          </a>
+        </div>
       </div>
     </div>
   );
