@@ -539,7 +539,7 @@ function PrepLiftCard({
         <div className="border-t border-white/5 pt-2">
           {isCoach && editingNote ? (
             <div className="space-y-1.5">
-              <textarea value={coachNote} onChange={e => setCoachNote(e.target.value)} rows={2} placeholder="Add a coaching note…" className="w-full rounded-lg border border-amber-400/30 bg-amber-500/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none resize-none" />
+              <textarea value={coachNote} onChange={e => setCoachNote(e.target.value)} rows={2} placeholder="Add a coaching note…" className="w-full rounded-lg border border-amber-400/30 bg-amber-500/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none resize-none" />
               <div className="flex gap-2">
                 <button onClick={saveNote} disabled={savingNote} className="rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1 font-saira text-[10px] font-bold text-white disabled:opacity-50 transition">{savingNote ? "Saving…" : "Save note"}</button>
                 <button onClick={() => setEditingNote(false)} className="font-saira text-[10px] text-zinc-500 hover:text-zinc-300 transition">Cancel</button>
@@ -603,17 +603,17 @@ export function PrepLiftGallery({ isCoach, athleteId }: { isCoach?: boolean; ath
       {adding && (
         <div className="rounded-xl border border-white/10 bg-surface-alt p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            <select value={form.lift} onChange={e => setForm(f => ({ ...f, lift: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white outline-none">
+            <select value={form.lift} onChange={e => setForm(f => ({ ...f, lift: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white outline-none">
               {["squat", "bench", "deadlift", "general"].map(l => <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>)}
             </select>
-            <input type="number" placeholder="Weight (kg)" value={form.weight_kg} onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))} step="0.5" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none" />
-            <input type="text" placeholder="Title (optional)" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className="col-span-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none" />
+            <input type="number" placeholder="Weight (kg)" value={form.weight_kg} onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))} step="0.5" className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none" />
+            <input type="text" placeholder="Title (optional)" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className="col-span-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none" />
             <div className="col-span-2 space-y-1.5">
               <VideoUpload existingPlaybackId={form.mux_playback_id || null} onUploadComplete={pid => setForm(f => ({ ...f, mux_playback_id: pid, video_url: "" }))} />
-              {!form.mux_playback_id && <input type="url" placeholder="Or paste a URL (YouTube / Vimeo)" value={form.video_url} onChange={e => setForm(f => ({ ...f, video_url: e.target.value }))} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none" />}
+              {!form.mux_playback_id && <input type="url" placeholder="Or paste a URL (YouTube / Vimeo)" value={form.video_url} onChange={e => setForm(f => ({ ...f, video_url: e.target.value }))} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none" />}
             </div>
-            <input type="date" value={form.lift_date} onChange={e => setForm(f => ({ ...f, lift_date: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white outline-none" />
-            <textarea placeholder="Your notes…" value={form.athlete_notes} rows={2} onChange={e => setForm(f => ({ ...f, athlete_notes: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none resize-none" />
+            <input type="date" value={form.lift_date} onChange={e => setForm(f => ({ ...f, lift_date: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white outline-none" />
+            <textarea placeholder="Your notes…" value={form.athlete_notes} rows={2} onChange={e => setForm(f => ({ ...f, athlete_notes: e.target.value }))} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none resize-none" />
           </div>
           <button onClick={addLift} disabled={saving} className="w-full rounded-xl bg-purple-600 hover:bg-purple-500 py-2 font-saira text-[11px] font-bold uppercase tracking-[0.18em] text-white disabled:opacity-50 transition">
             {saving ? "Saving…" : "Save lift"}
@@ -952,7 +952,7 @@ function CoachLiftSetupForm({
       {/* Mental cue */}
       <div>
         <label className={`font-saira text-[9px] font-bold uppercase tracking-[0.2em] mb-1 block ${col}`}>Mental cue</label>
-        <textarea placeholder={`e.g. "${lift === "squat" ? "Drive the floor away. Chest up." : lift === "bench" ? "Leg drive. Touch and explode." : "Pull the floor apart. Hips through."}"`} value={form.mental_cue} onChange={set("mental_cue")} rows={2} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-xs text-white placeholder-zinc-500 outline-none resize-none focus:border-purple-400/30 transition" />
+        <textarea placeholder={`e.g. "${lift === "squat" ? "Drive the floor away. Chest up." : lift === "bench" ? "Leg drive. Touch and explode." : "Pull the floor apart. Hips through."}"`} value={form.mental_cue} onChange={set("mental_cue")} rows={2} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-saira text-base text-white placeholder-zinc-500 outline-none resize-none focus:border-purple-400/30 transition" />
       </div>
 
       {/* Flight info */}
