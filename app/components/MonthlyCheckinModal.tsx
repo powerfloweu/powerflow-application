@@ -221,15 +221,15 @@ export default function MonthlyCheckinModal({ targetWeek, onDone, onSkip }: Prop
                 <SectionHeading title={t("checkin.reflect")} sub={t("common.optional")} />
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qBiggestWin")}</label>
-                  <textarea value={biggestWin} onChange={(e) => setBiggestWin(e.target.value)} placeholder={t("checkin.placeholderWin")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
+                  <textarea value={biggestWin} onChange={(e) => setBiggestWin(e.target.value)} placeholder={t("checkin.placeholderWin")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
                 </div>
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qMainChallenge")}</label>
-                  <textarea value={biggestChallenge} onChange={(e) => setBiggestChallenge(e.target.value)} placeholder={t("checkin.placeholderChallenge")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
+                  <textarea value={biggestChallenge} onChange={(e) => setBiggestChallenge(e.target.value)} placeholder={t("checkin.placeholderChallenge")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
                 </div>
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qFocusNext")}</label>
-                  <textarea value={focusNextWeek} onChange={(e) => setFocusNextWeek(e.target.value)} placeholder={t("checkin.placeholderFocus")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
+                  <textarea value={focusNextWeek} onChange={(e) => setFocusNextWeek(e.target.value)} placeholder={t("checkin.placeholderFocus")} rows={2} className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-purple-400/50 resize-none transition" />
                 </div>
               </div>
 
@@ -266,15 +266,15 @@ export default function MonthlyCheckinModal({ targetWeek, onDone, onSkip }: Prop
                 <SectionHeading title={t("checkin.lookBack")} sub={t("common.optional")} accent />
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qBreakthrough")}</label>
-                  <textarea value={biggestBreakthrough} onChange={(e) => setBiggestBreakthrough(e.target.value)} placeholder={t("checkin.placeholderBreakthrough")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
+                  <textarea value={biggestBreakthrough} onChange={(e) => setBiggestBreakthrough(e.target.value)} placeholder={t("checkin.placeholderBreakthrough")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
                 </div>
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qKeyLesson")}</label>
-                  <textarea value={keyLesson} onChange={(e) => setKeyLesson(e.target.value)} placeholder={t("checkin.placeholderKeyLesson")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
+                  <textarea value={keyLesson} onChange={(e) => setKeyLesson(e.target.value)} placeholder={t("checkin.placeholderKeyLesson")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
                 </div>
                 <div>
                   <label className="block font-saira text-[11px] text-zinc-400 mb-1.5">{t("checkin.qNextMonthIntention")}</label>
-                  <textarea value={nextMonthIntention} onChange={(e) => setNextMonthIntention(e.target.value)} placeholder={t("checkin.placeholderNextMonth")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-sm text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
+                  <textarea value={nextMonthIntention} onChange={(e) => setNextMonthIntention(e.target.value)} placeholder={t("checkin.placeholderNextMonth")} rows={2} className="w-full rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-saira text-base text-zinc-100 placeholder-zinc-700 outline-none focus:border-amber-400/40 resize-none transition" />
                 </div>
               </div>
 
