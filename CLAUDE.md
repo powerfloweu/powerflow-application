@@ -106,6 +106,25 @@ These are the next meaningful features after quick wins are done.
 
 ## Session log
 
+### 2026-11-04 — conductor/b8bb5720 (App Store readiness, ticket 3 parts 2+3)
+- **Sign in with Apple (4.8)**: Apple button next to Google on `/auth/sign-in` for both
+  athlete and coach, gated by `isAppleSignInEnabled()` (`lib/authConfig.ts`, checks
+  `NEXT_PUBLIC_APPLE_SIGNIN_ENABLED === "true"`) — off by default, zero visual change
+  until David sets the var. `docs/APPLE-SIGNIN-SETUP.md` lists what he must do once Apple
+  Developer enrollment (Prepare To Win Kft.) is done: Services ID, Sign in with Apple key,
+  Supabase provider config, return URLs.
+- **Demo reviewer account**: `scripts/seed-demo-reviewer.mjs` — idempotent (tags the
+  profile via `coach_notes`, resets password + sample rows on re-run instead of
+  duplicating), paid tier, credentials from `DEMO_REVIEWER_EMAIL`/`DEMO_REVIEWER_PASSWORD`
+  env or generated, written only to gitignored `scripts/.demo-reviewer-credentials.local.json`
+  (`*.local.json` added to `.gitignore`), never printed/committed. Pure data-builders split
+  into `scripts/seed-demo-reviewer.lib.mjs` so they're unit-testable without hitting
+  Supabase. `docs/APP-REVIEW-DEMO-ACCOUNT.md` covers running it and handing credentials to
+  App Store Connect. Not run against any database — this worktree has no `.env.local`.
+- Both verified: `npm run typecheck` clean, `npm test` 327/327 (8 new).
+- Next: David runs the seed script once `.env.local` points at prod, pastes the demo
+  credentials into App Store Connect; Apple sign-in stays off until enrollment finishes.
+
 ### 2026-08-18 — main (seminar sign-up)
 - **`/seminar`** — public, unauthenticated sign-up for "Mental Performance for Coaches",
   3 Oct 2026 10:00 CEST, 60–90 min. Collects name/email/country/context plus the seven

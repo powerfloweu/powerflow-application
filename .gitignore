@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# generated credentials — never commit
+*.local.json
+
 # vercel
 .vercel
 

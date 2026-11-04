@@ -535,6 +535,7 @@ export const hu: Dict = {
     welcomeSubtitle: "Jelentkezz be a naplódhoz és a coaching eszközökhöz való hozzáféréshez.",
     signInAsAthlete: "Bejelentkezés sportolóként",
     signInAsCoach: "Bejelentkezés edzőként",
+    signInWithApple: "Folytatás Apple-lel",
     redirecting: "Átirányítás…",
     or: "vagy",
     privacyNote: "Az adataid privátok. A sportolók csak a saját naplójukat látják.",
