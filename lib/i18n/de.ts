@@ -537,6 +537,7 @@ export const de: Dict = {
     welcomeSubtitle: "Melde dich an, um auf dein Journal und deine Coaching-Tools zuzugreifen.",
     signInAsAthlete: "Als Athlet anmelden",
     signInAsCoach: "Als Coach anmelden",
+    signInWithApple: "Mit Apple fortfahren",
     redirecting: "Weiterleitung…",
     or: "oder",
     privacyNote: "Deine Daten sind privat. Athleten sehen nur ihr eigenes Journal.",

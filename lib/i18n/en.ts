@@ -551,6 +551,7 @@ export const en = {
     welcomeSubtitle: "Sign in to access your journal and coaching tools.",
     signInAsAthlete: "Sign in as Athlete",
     signInAsCoach: "Sign in as Coach",
+    signInWithApple: "Continue with Apple",
     redirecting: "Redirecting…",
     or: "or",
     privacyNote: "Your data is private. Athletes see only their own journal.",
