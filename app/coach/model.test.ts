@@ -90,6 +90,8 @@ function athlete(overrides: Partial<AthleteRaw> = {}): AthleteRaw {
     das: [],
     training_entries: [],
     all_training_entries: [],
+    set_logging_pilot: null,
+    all_training_sets: [],
     feedbackByEntryId: {},
     weekly_checkins: [],
     monthly_checkins: [],

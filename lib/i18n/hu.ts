@@ -211,6 +211,17 @@ export const hu: Dict = {
     markAsRest: "😴 Pihenőnap",
     logForDate: "Napló — {date}",
 
+    // Set logging (pilot)
+    setsHeading: "Mai sorozatok",
+    setsReps: "ismétlés",
+    setsExercisePlaceholder: "Gyakorlat",
+    setsLoadPlaceholder: "kg",
+    setsRepsPlaceholder: "Ismétlés",
+    setsRpePlaceholder: "RPE",
+    setsAddBtn: "Sorozat hozzáadása",
+    setsRepeatBtn: "Előző sorozat megismétlése",
+    setSaveFailed: "A sorozat mentése sikertelen — próbáld újra.",
+
     // Custom journal prompts (PR tier)
     customizePromptsBtn: "Kérdések testreszabása",
     customizePromptsTitle: "Egyéni naplókérdések",
@@ -1415,6 +1426,10 @@ export const hu: Dict = {
     postSessionThemes: "Edzés utáni témák:",
     recurringFocus: "Visszatérő fókusz:",
     noTrainingEntries: "Ezen a héten nincsenek edzésnaplók.",
+
+    // Pilot set logging (coach view — read-only)
+    setsHeading: "Rögzített sorozatok",
+    topSetsHeading: "Legutóbbi csúcssorozatok",
 
     // Coach-authored reflection sets (Profile tab, beside Suggest a tool)
     reflectionSetsTitle: "Reflexiós sorozatok",

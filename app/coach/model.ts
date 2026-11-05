@@ -4,7 +4,7 @@
 // redefining it inline. Pure — no JSX, no React.
 
 import { THEME_DEFS, detectSentiment, type Sentiment, type Context } from "@/lib/journal";
-import type { TrainingEntry } from "@/lib/training";
+import type { TrainingEntry, TrainingSet } from "@/lib/training";
 import { type WeeklyCheckin, type MonthlyCheckin } from "@/lib/weeklyCheckin";
 import { ymdLocal } from "@/lib/date";
 import { effectiveTier, type PlanTier } from "@/lib/plan";
@@ -80,6 +80,9 @@ export type AthleteRaw = {
   das: DasRow[];
   training_entries: TrainingEntry[];
   all_training_entries: TrainingEntry[];
+  // Pilot set logging — all_training_sets is only populated when set_logging_pilot is true.
+  set_logging_pilot: boolean | null;
+  all_training_sets: TrainingSet[];
   feedbackByEntryId: Record<string, { id: string; content: string; created_at: string }>;
   weekly_checkins: WeeklyCheckin[];
   monthly_checkins: MonthlyCheckin[];
@@ -268,6 +271,8 @@ export function computeClient(a: AthleteRaw) {
     joinedAt: a.created_at,
     trainingThisWeek: a.training_entries,
     allTrainingEntries: a.all_training_entries,
+    setLoggingPilot: !!a.set_logging_pilot,
+    allTrainingSets: a.all_training_sets ?? [],
     feedbackByEntryId: a.feedbackByEntryId,
     weeklyCheckins: a.weekly_checkins,
     monthlyCheckins: a.monthly_checkins ?? [],

@@ -213,6 +213,17 @@ export const de: Dict = {
     markAsRest: "😴 Ruhetag",
     logForDate: "Log für {date}",
 
+    // Set logging (pilot)
+    setsHeading: "Heutige Sätze",
+    setsReps: "Wdh.",
+    setsExercisePlaceholder: "Übung",
+    setsLoadPlaceholder: "kg",
+    setsRepsPlaceholder: "Wdh.",
+    setsRpePlaceholder: "RPE",
+    setsAddBtn: "Satz hinzufügen",
+    setsRepeatBtn: "Letzten Satz wiederholen",
+    setSaveFailed: "Satz konnte nicht gespeichert werden — versuch's noch mal.",
+
     // Custom journal prompts (PR tier)
     customizePromptsBtn: "Fragen anpassen",
     customizePromptsTitle: "Eigene Tagebuchfragen",
@@ -1417,6 +1428,10 @@ export const de: Dict = {
     postSessionThemes: "Themen nach der Einheit:",
     recurringFocus: "Wiederkehrender Fokus:",
     noTrainingEntries: "Keine Trainingseinträge diese Woche.",
+
+    // Pilot set logging (coach view — read-only)
+    setsHeading: "Erfasste Sätze",
+    topSetsHeading: "Letzte Topsätze",
 
     // Coach-authored reflection sets (Profile tab, beside Suggest a tool)
     reflectionSetsTitle: "Reflexionssets",

@@ -7,7 +7,8 @@ import BottomSheet from "@/app/components/BottomSheet";
 import EntryCard from "@/app/components/EntryCard";
 import TagChip from "@/app/components/TagChip";
 import { THEME_DEFS, type Sentiment, type Context } from "@/lib/journal";
-import type { TrainingEntry } from "@/lib/training";
+import type { TrainingEntry, TrainingSet } from "@/lib/training";
+import { topSetsPerExercise } from "@/lib/training";
 import { weekDays as currentWeekDaysLocal } from "@/lib/date";
 import { weekLabel, type WeeklyCheckin, type MonthlyCheckin } from "@/lib/weeklyCheckin";
 import { hasAccess, type PlanTier } from "@/lib/plan";
@@ -2787,7 +2788,7 @@ function TrainingTabBody({ client }: { client: Client }) {
           {t("coach.nextWeek")}
         </button>
       </div>
-      <TrainingLogTab trainingThisWeek={currentWeekTraining} weekDays={offsetWeekDays} />
+      <TrainingLogTab client={client} trainingThisWeek={currentWeekTraining} weekDays={offsetWeekDays} />
     </div>
   );
 }
@@ -3163,7 +3164,7 @@ function MoodSparkline({ entries, weekDays }: { entries: TrainingEntry[]; weekDa
   );
 }
 
-function TrainingLogTab({ trainingThisWeek, weekDays: propWeekDays }: { trainingThisWeek: TrainingEntry[]; weekDays?: string[] }) {
+function TrainingLogTab({ client, trainingThisWeek, weekDays: propWeekDays }: { client: Client; trainingThisWeek: TrainingEntry[]; weekDays?: string[] }) {
   const { t } = useT();
   const defaultWeekDays = React.useMemo(() => currentWeekDays(), []);
   const weekDays = propWeekDays ?? defaultWeekDays;
@@ -3185,6 +3186,20 @@ function TrainingLogTab({ trainingThisWeek, weekDays: propWeekDays }: { training
   const beforeTexts = trainingThisWeek.map((e) => e.thoughts_before ?? "").filter(Boolean);
   const afterTexts  = trainingThisWeek.map((e) => e.thoughts_after ?? "").filter(Boolean);
   const nextTexts   = trainingThisWeek.map((e) => e.next_session ?? "").filter(Boolean);
+
+  // Pilot set logging — read-only. Hidden entirely unless the coach's client
+  // has the pilot flag on (admin-set, never via the app).
+  const setsByEntryId = React.useMemo(() => {
+    const map: Record<string, TrainingSet[]> = {};
+    for (const s of client.allTrainingSets) {
+      (map[s.training_entry_id] ??= []).push(s);
+    }
+    return map;
+  }, [client.allTrainingSets]);
+  const topSets = React.useMemo(
+    () => topSetsPerExercise(client.allTrainingSets),
+    [client.allTrainingSets],
+  );
 
   return (
     <div className="space-y-5">
@@ -3211,6 +3226,26 @@ function TrainingLogTab({ trainingThisWeek, weekDays: propWeekDays }: { training
           <MoodSparkline entries={trainingThisWeek} weekDays={weekDays} />
         </div>
       </div>
+
+      {/* Top sets strip — secondary summary, only shown for pilot athletes */}
+      {client.setLoggingPilot && Object.keys(topSets).length > 0 && (
+        <div>
+          <p className="font-saira text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-400 mb-3">
+            {t("coach.topSetsHeading")}
+          </p>
+          <div className="rounded-2xl border border-white/5 bg-surface-input p-4 flex flex-wrap gap-3">
+            {Object.entries(topSets).map(([exercise, s]) => (
+              <div key={exercise} className="rounded-xl border border-purple-500/20 bg-purple-500/5 px-3 py-2">
+                <p className="font-saira text-[9px] uppercase tracking-[0.14em] text-purple-300">{exercise}</p>
+                <p className="font-saira text-sm font-bold text-white">
+                  {s.load_kg != null ? `${s.load_kg}kg` : "—"} × {s.reps}
+                  {s.rpe != null && <span className="text-zinc-400 font-normal"> @ {s.rpe}</span>}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Daily log */}
       {trainingThisWeek.length > 0 && (
@@ -3274,6 +3309,22 @@ function TrainingLogTab({ trainingThisWeek, weekDays: propWeekDays }: { training
                     <p className="font-saira text-xs text-zinc-400 mt-1 leading-snug">
                       {e.next_session}
                     </p>
+                  )}
+                  {client.setLoggingPilot && (setsByEntryId[e.id]?.length ?? 0) > 0 && (
+                    <div className="mt-3 pt-3 border-t border-white/5 space-y-1">
+                      <p className="font-saira text-[9px] uppercase tracking-[0.14em] text-purple-300 mb-1">
+                        {t("coach.setsHeading")}
+                      </p>
+                      {setsByEntryId[e.id].map((s) => (
+                        <p key={s.id} className="font-saira text-xs text-zinc-300 leading-snug">
+                          <span className="text-zinc-100 font-semibold">{s.exercise}</span>
+                          {" "}{s.sets}×{s.reps}
+                          {s.load_kg != null && <> @ {s.load_kg}kg</>}
+                          {s.rpe != null && <span className="text-zinc-400"> · RPE {s.rpe}</span>}
+                          {s.note && <span className="text-zinc-500"> — {s.note}</span>}
+                        </p>
+                      ))}
+                    </div>
                   )}
                 </div>
               );
