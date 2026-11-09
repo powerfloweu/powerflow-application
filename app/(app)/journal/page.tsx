@@ -15,8 +15,10 @@ import {
   TRAINING_QUESTIONS,
   TRAINING_KEYS,
   MAX_JOURNAL_PROMPTS,
+  MAIN_LIFTS,
   resolvePromptLabels,
   type TrainingEntry,
+  type TrainingSet,
 } from "@/lib/training";
 import { ymdLocal } from "@/lib/date";
 import { DateTabs, offsetDate } from "@/app/components/DateTabs";
@@ -56,6 +58,7 @@ type UserProfile = {
   journal_prompt_labels?: string[] | null;
   coach_journal_prompt_labels?: string[] | null;
   coach_display_name?: string | null;
+  set_logging_pilot?: boolean;
 };
 
 type CoachFeedbackItem = {
@@ -270,6 +273,207 @@ function CoachVisibilityNotice({ coachName }: { coachName?: string | null }) {
   );
 }
 
+// ── Today's sets (pilot) ───────────────────────────────────────────────────────
+// Optional, collapsible, shown only when the athlete's set_logging_pilot flag
+// is on. Only ever wired up for today's entry — a back-dated set is rarely
+// accurate and the pilot is about capturing the habit as it happens.
+
+function TodaysSets({ entryId }: { entryId: string }) {
+  const { t } = useT();
+  const [open, setOpen]             = React.useState(false);
+  const [loggedSets, setLoggedSets] = React.useState<TrainingSet[]>([]);
+  const [exercise, setExercise]     = React.useState("");
+  const [load, setLoad]             = React.useState("");
+  const [reps, setReps]             = React.useState("");
+  const [rpe, setRpe]               = React.useState("");
+  const [adding, setAdding]         = React.useState(false);
+  const [error, setError]           = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/training/sets?entry_id=${entryId}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => { if (!cancelled) setLoggedSets(Array.isArray(data) ? data : []); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [entryId]);
+
+  const canAdd = exercise.trim().length > 0 && Number(reps) >= 1 && !adding;
+
+  const postSet = async (payload: Record<string, unknown>): Promise<TrainingSet | null> => {
+    setAdding(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/training/sets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ training_entry_id: entryId, ...payload }),
+      });
+      if (!res.ok) throw new Error("Save failed");
+      const { id } = await res.json() as { id: string };
+      return {
+        id,
+        training_entry_id: entryId,
+        user_id: "",
+        exercise: String(payload.exercise),
+        load_kg: (payload.load_kg as number | null) ?? null,
+        sets: 1,
+        reps: payload.reps as number,
+        rpe: (payload.rpe as number | null) ?? null,
+        bar_speed_mps: null,
+        note: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+    } catch {
+      setError(t("journal.setSaveFailed"));
+      return null;
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleAdd = async () => {
+    if (!canAdd) return;
+    const saved = await postSet({
+      exercise: exercise.trim(),
+      load_kg: load.trim() ? Number(load) : null,
+      reps: Number(reps),
+      rpe: rpe.trim() ? Number(rpe) : null,
+    });
+    if (saved) {
+      setLoggedSets((prev) => [...prev, saved]);
+      setLoad(""); // keep exercise/reps/rpe — most back-off sets repeat them
+    }
+  };
+
+  const handleRepeatLast = async () => {
+    const last = loggedSets[loggedSets.length - 1];
+    if (!last || adding) return;
+    const saved = await postSet({
+      exercise: last.exercise,
+      load_kg: last.load_kg,
+      reps: last.reps,
+      rpe: last.rpe,
+    });
+    if (saved) setLoggedSets((prev) => [...prev, saved]);
+  };
+
+  const handleDelete = async (id: string) => {
+    setLoggedSets((prev) => prev.filter((s) => s.id !== id));
+    fetch(`/api/training/sets?id=${id}`, { method: "DELETE" }).catch(() => {});
+  };
+
+  return (
+    <div className="mt-4 pt-4 border-t border-white/10">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1.5 font-saira text-[11px] font-semibold uppercase tracking-[0.2em] text-purple-300"
+      >
+        <span>{t("journal.setsHeading")}</span>
+        <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      {open && (
+        <div className="mt-3 space-y-3">
+          {loggedSets.length > 0 && (
+            <div className="space-y-1.5">
+              {loggedSets.map((s) => (
+                <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                  <p className="font-saira text-xs text-zinc-200">
+                    <span className="font-semibold">{s.exercise}</span>{" "}{s.reps} {t("journal.setsReps")}
+                    {s.load_kg != null && <> @ {s.load_kg}kg</>}
+                    {s.rpe != null && <span className="text-zinc-400"> · RPE {s.rpe}</span>}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(s.id)}
+                    className="font-saira text-xs text-zinc-500 hover:text-red-400 transition flex-shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            {MAIN_LIFTS.map((lift) => (
+              <button
+                key={lift}
+                type="button"
+                onClick={() => setExercise(lift)}
+                className={`rounded-full px-3 py-1 font-saira text-[11px] capitalize border transition ${
+                  exercise === lift
+                    ? "border-purple-400/60 bg-purple-500/20 text-purple-200"
+                    : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-purple-400/30"
+                }`}
+              >
+                {lift}
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="text"
+            value={exercise}
+            onChange={(e) => setExercise(e.target.value)}
+            placeholder={t("journal.setsExercisePlaceholder")}
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 font-saira text-sm text-zinc-100 placeholder-zinc-600 outline-none transition focus:border-purple-400/50 focus:ring-1 focus:ring-purple-500/30"
+          />
+
+          <div className="grid grid-cols-3 gap-2">
+            <input
+              type="number" inputMode="decimal" min="0" step="0.5"
+              value={load} onChange={(e) => setLoad(e.target.value)}
+              placeholder={t("journal.setsLoadPlaceholder")}
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 font-saira text-sm text-zinc-100 placeholder-zinc-600 outline-none transition focus:border-purple-400/50 focus:ring-1 focus:ring-purple-500/30"
+            />
+            <input
+              type="number" inputMode="numeric" min="1" step="1"
+              value={reps} onChange={(e) => setReps(e.target.value)}
+              placeholder={t("journal.setsRepsPlaceholder")}
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 font-saira text-sm text-zinc-100 placeholder-zinc-600 outline-none transition focus:border-purple-400/50 focus:ring-1 focus:ring-purple-500/30"
+            />
+            <input
+              type="number" inputMode="decimal" min="5" max="10" step="0.5"
+              value={rpe} onChange={(e) => setRpe(e.target.value)}
+              placeholder={t("journal.setsRpePlaceholder")}
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 font-saira text-sm text-zinc-100 placeholder-zinc-600 outline-none transition focus:border-purple-400/50 focus:ring-1 focus:ring-purple-500/30"
+            />
+          </div>
+
+          {error && <p className="font-saira text-[11px] text-red-400">{error}</p>}
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleAdd}
+              disabled={!canAdd}
+              className={`flex-1 rounded-full px-4 py-2 font-saira text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+                canAdd ? "bg-purple-500 text-white hover:bg-purple-400" : "bg-purple-500/20 text-purple-500/50 cursor-not-allowed"
+              }`}
+            >
+              {t("journal.setsAddBtn")}
+            </button>
+            {loggedSets.length > 0 && (
+              <button
+                type="button"
+                onClick={handleRepeatLast}
+                disabled={adding}
+                className="flex-1 rounded-full px-4 py-2 font-saira text-[11px] font-semibold uppercase tracking-[0.18em] border border-purple-500/30 text-purple-200 hover:bg-purple-500/10 transition disabled:opacity-50"
+              >
+                {t("journal.setsRepeatBtn")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Training journal form (shown when today is a training day) ────────────────
 
 function TrainingJournalForm({
@@ -277,11 +481,13 @@ function TrainingJournalForm({
   onSave,
   promptLabels,
   coachName,
+  showSets = false,
 }: {
   entry: TrainingEntry;
   onSave: (updated: TrainingEntry) => void;
   promptLabels: string[];
   coachName?: string | null;
+  showSets?: boolean;
 }) {
   const { t } = useT();
   const [answers, setAnswers] = React.useState<Record<string, string>>(() => {
@@ -406,6 +612,8 @@ function TrainingJournalForm({
         </button>
       </div>
       {error && <p className="mt-2 font-saira text-[11px] text-red-400">{error}</p>}
+
+      {showSets && <TodaysSets entryId={entry.id} />}
     </div>
   );
 }
@@ -1257,6 +1465,7 @@ export default function JournalPage() {
                     entry={todayTraining}
                     promptLabels={effectivePromptLabels}
                     coachName={profile?.coach_display_name}
+                    showSets={!!profile?.set_logging_pilot}
                     onSave={(updated) => {
                       setTodayTraining(updated);
                       setAllTraining((prev) =>

@@ -171,6 +171,9 @@ export type AthleteProfile = {
 
   /** Lifestyle guide beta flag — gates the /life section. */
   lifestyle_beta?: boolean;
+
+  /** Set-logging pilot flag — gates the journal "Today's sets" block. Admin-set only. */
+  set_logging_pilot?: boolean;
 };
 
 /** Compute current total from profile fields. Returns null if no lifts set. */

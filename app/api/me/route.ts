@@ -52,6 +52,8 @@ const SELECT_COLS = [
   "lifestyle_beta",
   // v14 — per-athlete visualization reference cards
   "viz_cards",
+  // v15 — set-logging pilot flag
+  "set_logging_pilot",
 ].join(",");
 
 export async function GET() {

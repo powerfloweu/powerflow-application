@@ -212,6 +212,17 @@ export const en = {
     markAsRest: "😴 Rest Day",
     logForDate: "Log for {date}",
 
+    // Set logging (pilot)
+    setsHeading: "Today's sets",
+    setsReps: "reps",
+    setsExercisePlaceholder: "Exercise",
+    setsLoadPlaceholder: "kg",
+    setsRepsPlaceholder: "Reps",
+    setsRpePlaceholder: "RPE",
+    setsAddBtn: "Add set",
+    setsRepeatBtn: "Repeat last set",
+    setSaveFailed: "Couldn't save that set — try again.",
+
     // Custom journal prompts (PR tier)
     customizePromptsBtn: "Customize questions",
     customizePromptsTitle: "Custom journal questions",
@@ -1457,6 +1468,10 @@ export const en = {
     postSessionThemes: "Post-session themes:",
     recurringFocus: "Recurring focus:",
     noTrainingEntries: "No training entries logged this week.",
+
+    // Pilot set logging (coach view — read-only)
+    setsHeading: "Logged sets",
+    topSetsHeading: "Recent top sets",
 
     // Coach-authored reflection sets (Profile tab, beside Suggest a tool)
     reflectionSetsTitle: "Reflection sets",

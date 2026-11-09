@@ -106,6 +106,38 @@ These are the next meaningful features after quick wins are done.
 
 ## Session log
 
+### 2026-11-05 — conductor/e2ab2be0 (pilot set logging)
+- **`training_sets`** table (`supabase/migrations/20261105_training_sets.sql`,
+  not yet applied to prod): FK to `training_entries` (cascade) + denormalized
+  `user_id` for RLS, same own/coach-read policy pattern as `training_entries`.
+  Columns: exercise (free text, no enum), load_kg, sets, reps, rpe (5–10 in
+  0.5 steps, CHECK constraint), bar_speed_mps, note — plus unused
+  target_rpe/planned_load_kg/plan_item_id for a later plan-vs-actual job.
+- **Pilot flag**: `profiles.set_logging_pilot`, same shape as `lifestyle_beta`
+  — added to `/api/me` SELECT_COLS, NOT patchable; default false everywhere,
+  not set for anyone. David turns it on by hand for Niina/Katja/Carole/Marthe.
+- **API**: `app/api/training/sets/route.ts` (GET by entry_id, POST, DELETE —
+  separate from `training/entries` since that route has no PATCH/DELETE).
+  POST 403s unless the caller's `set_logging_pilot` is true; validates ranges
+  via `lib/training.ts` `validateTrainingSet`; checks the journal entry being
+  attached to belongs to the caller.
+- **Athlete UI**: collapsible "Today's sets" block (`TodaysSets` in
+  `app/(app)/journal/page.tsx`) inside `TrainingJournalForm`, wired only at
+  the today call site (`showSets={!!profile?.set_logging_pilot}`) — not
+  `PastDateForm`. Quick-pick squat/bench/deadlift buttons + free text, "Add
+  set" and "Repeat last set" (reposts the prior set's exercise/load/reps/rpe).
+- **Coach view**: `app/coach/page.tsx` `TrainingLogTab` (now takes `client`,
+  not just `trainingThisWeek`) shows a per-entry sets list under each day in
+  the existing Daily Log, plus a "Recent top sets" strip above it
+  (`topSetsPerExercise` in `lib/training.ts`). Both read-only, hidden unless
+  `client.setLoggingPilot`. Bulk fetch in `app/api/coach/athletes/route.ts`
+  only queries `training_sets` for athletes with the flag on.
+- Verified: `npm run typecheck` clean, `npm test` 344/344 (17 new in
+  `lib/training.test.ts` — validation + top-set-per-exercise).
+- Next: David applies the migration to prod, flips `set_logging_pilot` for
+  the 4 pilot athletes, lets a few weeks of real data accumulate. No plan
+  editor or RPE-gap alerts yet — that's the follow-up job once data exists.
+
 ### 2026-11-04 — conductor/b8bb5720 (App Store readiness, ticket 3 parts 2+3)
 - **Sign in with Apple (4.8)**: Apple button next to Google on `/auth/sign-in` for both
   athlete and coach, gated by `isAppleSignInEnabled()` (`lib/authConfig.ts`, checks

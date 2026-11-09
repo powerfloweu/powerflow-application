@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, isConfigured } from "@/lib/supabase/server";
 import { dbSelect, dbPatch } from "@/lib/supabaseAdmin";
-import type { TrainingEntry } from "@/lib/training";
+import type { TrainingEntry, TrainingSet } from "@/lib/training";
 import { mondayOfWeek, sundayOfWeek } from "@/lib/date";
 import type { WeeklyCheckin, MonthlyCheckin } from "@/lib/weeklyCheckin";
 
@@ -67,6 +67,7 @@ type ProfileRow = {
   anything_else: string | null;
   affirmations: string[] | null;
   viz_keywords: Record<string, string[]> | null;
+  set_logging_pilot: boolean | null;
 };
 
 type EntryRow = {
@@ -125,6 +126,8 @@ export async function GET() {
       // athlete can actually open (see lib/toolTiers.ts). The server rejects
       // above-tier suggestions, so without these the coach picks blind.
       "plan_tier,course_access,test_access,ai_access",
+      // Set-logging pilot flag — gates the sets block in the Training tab.
+      "set_logging_pilot",
     ].join(","),
     order: "created_at.asc",
   });
@@ -133,6 +136,8 @@ export async function GET() {
 
   const athleteIds = athletes.map((a) => a.id);
   const idList = `(${athleteIds.map((id) => `"${id}"`).join(",")})`;
+  const pilotIds = athletes.filter((a) => a.set_logging_pilot).map((a) => a.id);
+  const pilotIdList = `(${pilotIds.map((id) => `"${id}"`).join(",")})`;
 
   const monday = getMondayOfWeek(new Date());
   const sunday = getSundayOfWeek(new Date());
@@ -140,7 +145,7 @@ export async function GET() {
   const oneEightyDaysAgo    = daysAgoYmd(180);
 
   // Fetch entries, test results, training entries, weekly/monthly check-ins, and assigned tests in parallel
-  const [entries, sat, acsi, csai, das, trainingEntriesRaw, allFeedback, weeklyCheckins, monthlyCheckins, assignedTests] = await Promise.all([
+  const [entries, sat, acsi, csai, das, trainingEntriesRaw, allTrainingSets, allFeedback, weeklyCheckins, monthlyCheckins, assignedTests] = await Promise.all([
     dbSelect<EntryRow>("journal_entries", {
       user_id: `in.${idList}`,
       order: "created_at.desc",
@@ -174,6 +179,14 @@ export async function GET() {
       order: "entry_date.asc",
       select: "id,user_id,entry_date,is_training_day,mood_rating,thoughts_before,thoughts_after,what_went_well,frustrations,next_session,coach_note,created_at,updated_at",
     }),
+    // Logged sets — only for pilot athletes, read-only for the coach via RLS.
+    pilotIds.length
+      ? dbSelect<TrainingSet>("training_sets", {
+          user_id: `in.${pilotIdList}`,
+          order: "created_at.asc",
+          select: "id,training_entry_id,user_id,exercise,load_kg,sets,reps,rpe,bar_speed_mps,note,created_at,updated_at",
+        })
+      : Promise.resolve([] as TrainingSet[]),
     // Coach entry feedback for all athletes
     dbSelect<FeedbackRow>("entry_feedback", {
       coach_id: `eq.${user.id}`,
@@ -225,6 +238,7 @@ export async function GET() {
       das: das.filter((r) => r.user_id === athlete.id),
       training_entries: trainingEntries.filter((e) => e.user_id === athlete.id),
       all_training_entries: trainingEntriesRaw.filter((e) => e.user_id === athlete.id),
+      all_training_sets: allTrainingSets.filter((s) => s.user_id === athlete.id),
       feedbackByEntryId,
       weekly_checkins: weeklyCheckins.filter((c) => c.user_id === athlete.id),
       monthly_checkins: (monthlyCheckins as MonthlyCheckin[]).filter((c) => c.user_id === athlete.id),
