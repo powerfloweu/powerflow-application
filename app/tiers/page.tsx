@@ -6,11 +6,13 @@ export default function TiersPage() {
     { label: "Athlete profile",                      opener: true,  second: true,  pr: true  },
     { label: "Coach connection",                     opener: true,  second: true,  pr: true  },
     { label: "Weekly & monthly check-ins",           opener: true,  second: true,  pr: true  },
-    { label: "Audio library",                        opener: false, second: true,  pr: true  },
+    { label: "Relaxation audio (PMR, autogenic training)", opener: true, second: true, pr: true },
+    { label: "Squat, bench & deadlift visualizations", opener: false, second: true, pr: true },
+    { label: "Resource activation & affirmations",   opener: false, second: true,  pr: true  },
     { label: "Mental performance scripts",           opener: false, second: true,  pr: true  },
     { label: "Voice work sessions",                  opener: false, second: true,  pr: true  },
     { label: "Psychological test reports",           opener: false, second: true,  pr: true  },
-    { label: "Visualization tools",                  opener: false, second: false, pr: true  },
+    { label: "Barrier work, error correction & competition-day visualization", opener: false, second: false, pr: true },
     { label: "16-week mental performance course",    opener: false, second: false, pr: true  },
     { label: "AI coaching chat",                     opener: false, second: false, pr: true  },
     { label: "Personalised course plan",             opener: false, second: false, pr: true  },
@@ -342,6 +344,11 @@ export default function TiersPage() {
           }
 
           @page { size: A4; margin: 0; }
+          /* Phones: stack the cards so the PR card is not cut off. Screen only, print keeps three columns. */
+          @media screen and (max-width: 640px) {
+            .cards { grid-template-columns: 1fr; }
+          }
+
           @media print {
             .page { padding: 36px 32px 48px; }
           }
@@ -387,7 +394,7 @@ export default function TiersPage() {
               <p style={{ marginBottom: 18 }} />
               <p className="card-desc">Journal your sessions and track your training.</p>
               <ul className="feat-list">
-                {["Daily journal & training log", "Athlete profile", "Weekly & monthly check-ins", "Coach connection"].map((f) => (
+                {["Daily journal & training log", "Athlete profile", "Weekly & monthly check-ins", "Coach connection", "Relaxation audio"].map((f) => (
                   <li key={f} className="feat-item feat-item-opener">
                     <span className="feat-dot feat-dot-opener">✓</span>
                     {f}
@@ -409,7 +416,8 @@ export default function TiersPage() {
               <ul className="feat-list">
                 {[
                   { label: "Everything in Opener", carry: true },
-                  { label: "Audio library", carry: false },
+                  { label: "Squat, bench & deadlift visualizations", carry: false },
+                  { label: "Resource activation & affirmations", carry: false },
                   { label: "Mental performance scripts", carry: false },
                   { label: "Voice work sessions", carry: false },
                   { label: "Psychological test reports", carry: false },
@@ -436,7 +444,7 @@ export default function TiersPage() {
               <ul className="feat-list">
                 {[
                   { label: "Everything in Second", carry: true },
-                  { label: "Visualization tools", carry: false },
+                  { label: "Barrier work, error correction & competition-day visualization", carry: false },
                   { label: "16-week mental performance course", carry: false },
                   { label: "AI coaching chat", carry: false },
                   { label: "Personalised course plan", carry: false },

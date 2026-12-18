@@ -118,8 +118,12 @@ These are the next meaningful features after quick wins are done.
 - Screenshots: `public/app-shots/*.jpg`, pre-cropped (no status bar, demo
   control bar or dev badge), demo athlete only, taken from the one-page site
   mockup; the guides keep the originals in `public/guide-assets/`.
-- Open: `app/tiers/page.tsx` lists Visualization tools as PR-only (toolTiers
-  says Second); `lib/coaches.ts` still lists Kate Cohen-Maher.
+- `app/tiers/page.tsx` now follows `lib/toolTiers.ts`: relaxation audio in
+  Opener, squat/bench/deadlift visualizations + resource activation and
+  affirmations in Second, barrier work / error correction / competition-day
+  visualization in PR. Cards stack below 640px on screen (PR card was cut off).
+- Kate Cohen-Maher stays `hidden: true` in `lib/coaches.ts` (Dávid, 2026-12-18:
+  leave her hidden, do not delete).
 - Follow-up same day (main): from `lg` up each tier is its own row (text left,
   two phones right at ~270px) so the screenshots are readable and the price
   stays on one line; both phones in a row share one aspect ratio.
