@@ -521,7 +521,7 @@ export const en = {
     backToApp: "← Back to app",
     priceFree: "Free",
     priceSecond: "€9 / mo",
-    pricePR: "€19 / mo",
+    pricePR: "€29 / mo",
     subtitleOpener: "Journal & session tracking",
     subtitleSecond: "Full mental performance toolkit",
     subtitlePR: "Everything + AI coach",

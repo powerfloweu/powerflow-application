@@ -511,7 +511,7 @@ export const de: Dict = {
     backToApp: "← Zurück zur App",
     priceFree: "Kostenlos",
     priceSecond: "€9 / Monat",
-    pricePR: "€19 / Monat",
+    pricePR: "€29 / Monat",
     subtitleOpener: "Journal & Trainingsprotokoll",
     subtitleSecond: "Mentale Performance Tools",
     subtitlePR: "Alles + KI-Coach",

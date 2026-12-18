@@ -509,7 +509,7 @@ export const hu: Dict = {
     backToApp: "← Vissza az appba",
     priceFree: "Ingyenes",
     priceSecond: "€9 / hó",
-    pricePR: "€19 / hó",
+    pricePR: "€29 / hó",
     subtitleOpener: "Napló és edzésnapló",
     subtitleSecond: "Mentális teljesítmény eszközök",
     subtitlePR: "Minden + AI coach",

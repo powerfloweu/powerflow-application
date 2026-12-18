@@ -428,7 +428,7 @@ export default function TiersPage() {
               <p className="card-tier-num">Tier 03</p>
               <p className={`card-name card-name-pr`}>PR</p>
               <div className="price-row">
-                <span className={`price-amount price-amount-pr`}>€19</span>
+                <span className={`price-amount price-amount-pr`}>€29</span>
                 <span className="price-period">/ month</span>
               </div>
               <p style={{ marginBottom: 18 }} />
