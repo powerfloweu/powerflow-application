@@ -103,7 +103,7 @@ const copy: Record<Lang, CopyEntry> = {
           description: TIER_DESCRIPTIONS.opener,
           features: [
             "Daily journal & training log",
-            "Athlete profile with your lifts and meet date",
+            "Athlete profile",
             "Check-in reminders",
             "Relaxation audio: progressive muscle relaxation and autogenic training",
           ],
@@ -148,7 +148,7 @@ const copy: Record<Lang, CopyEntry> = {
       },
       alsoTitle: "Also inside",
       also: [
-        { title: "Meet day mode", text: "A competition-day view for your attempts and warm-ups." },
+        { title: "Meet day mode", text: "A competition-day view for your attempts." },
         { title: "Post-competition reflection", text: "Five questions after your meet, shared with your coach." },
         { title: "Push reminders", text: "Notifications for check-ins and coach messages." },
         { title: "EN · DE · HU", text: "The app in English, German and Hungarian." },
@@ -232,7 +232,7 @@ const copy: Record<Lang, CopyEntry> = {
           description: "Halte deine Einheiten im Journal fest und verfolge dein Training.",
           features: [
             "Tägliches Journal & Trainingslog",
-            "Athletenprofil mit Bestleistungen und Wettkampfdatum",
+            "Athletenprofil",
             "Check-in-Erinnerungen",
             "Entspannungs-Audios: progressive Muskelentspannung und autogenes Training",
           ],
@@ -277,7 +277,7 @@ const copy: Record<Lang, CopyEntry> = {
       },
       alsoTitle: "Auch dabei",
       also: [
-        { title: "Meet-Day-Modus", text: "Eine Wettkampftag-Ansicht für deine Versuche und dein Aufwärmen." },
+        { title: "Meet-Day-Modus", text: "Eine Wettkampftag-Ansicht für deine Versuche." },
         { title: "Reflexion nach dem Wettkampf", text: "Fünf Fragen nach deinem Wettkampf, geteilt mit deinem Coach." },
         { title: "Push-Erinnerungen", text: "Benachrichtigungen für Check-ins und Nachrichten vom Coach." },
         { title: "EN · DE · HU", text: "Die App auf Englisch, Deutsch und Ungarisch." },
@@ -361,7 +361,7 @@ const copy: Record<Lang, CopyEntry> = {
           description: "Naplózd az edzéseidet, és kövesd a fejlődésedet.",
           features: [
             "Napi napló és edzésnapló",
-            "Sportolói profil a legjobb eredményeiddel és a versenyed dátumával",
+            "Sportolói profil",
             "Check-in emlékeztetők",
             "Relaxációs hanganyagok: progresszív izomrelaxáció és autogén tréning",
           ],
@@ -406,7 +406,7 @@ const copy: Record<Lang, CopyEntry> = {
       },
       alsoTitle: "Ezek is benne vannak",
       also: [
-        { title: "Versenynap mód", text: "Versenynapi nézet a kísérleteidhez és a bemelegítéshez." },
+        { title: "Versenynap mód", text: "Versenynapi nézet a kísérleteidhez." },
         { title: "Verseny utáni reflexió", text: "Öt kérdés a versenyed után, megosztva az edződdel." },
         { title: "Push emlékeztetők", text: "Értesítések a check-inekről és az edződ üzeneteiről." },
         { title: "EN · DE · HU", text: "Az app angolul, németül és magyarul." },
