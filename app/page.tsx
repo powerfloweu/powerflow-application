@@ -975,53 +975,35 @@ export default function PowerFlowApplicationPage() {
 
 /* --- App section --- */
 
-// Crop boxes in source pixels. The files in public/app-shots/ are full
-// captures that still carry the iOS status bar, the demo control bar and the
-// Next dev badge; Shot shows only the app screen inside them.
-// ponytail: CSS crop of full PNGs; replace the files with pre-cropped ones
-// (same names) and set crop to the full image when someone has a browser to
-// recapture them.
-type ShotSpec = { src: string; w: number; h: number; crop: [number, number, number, number] };
-const PHONE_CROP: [number, number, number, number] = [0, 81, 1290, 2289];
+// Pre-cropped captures of the demo athlete (Alex Morrison) and the demo coach
+// dashboard: no status bar, demo control bar or dev badge.
+type ShotSpec = { src: string; w: number; h: number };
 const SHOTS: Record<TierKey, [ShotSpec, ShotSpec]> & { coach: ShotSpec } = {
   opener: [
-    { src: "/app-shots/journal.png", w: 1290, h: 2775, crop: PHONE_CROP },
-    { src: "/app-shots/training-log.png", w: 1290, h: 2775, crop: PHONE_CROP },
+    { src: "/app-shots/journal.jpg", w: 645, h: 1143 },
+    { src: "/app-shots/training-log.jpg", w: 645, h: 1143 },
   ],
   second: [
-    // This capture is clipped on the left; a negative x restores the app's
-    // ~50px side margin on the dark container background.
-    // ponytail: padded, not recaptured — swap in a fresh capture of
-    // /demo/athlete#step-18 and use PHONE_CROP once a browser is available.
-    { src: "/app-shots/tools.png", w: 1194, h: 2832, crop: [-52, 88, 1246, 2211] },
-    { src: "/app-shots/now-playing.png", w: 1290, h: 2775, crop: PHONE_CROP },
+    { src: "/app-shots/tools.jpg", w: 645, h: 1172 },
+    { src: "/app-shots/now-playing.jpg", w: 645, h: 1143 },
   ],
   pr: [
-    { src: "/app-shots/course.png", w: 1290, h: 2775, crop: PHONE_CROP },
-    { src: "/app-shots/coach-ai.png", w: 1290, h: 2775, crop: PHONE_CROP },
+    { src: "/app-shots/course.jpg", w: 645, h: 1143 },
+    { src: "/app-shots/coach-ai.jpg", w: 645, h: 1143 },
   ],
-  coach: { src: "/app-shots/coach-dashboard.png", w: 4320, h: 2700, crop: [725, 550, 2880, 1760] },
+  coach: { src: "/app-shots/coach-dashboard.jpg", w: 1600, h: 1098 },
 };
 
 function Shot({ spec, alt, sizes, className = "" }: { spec: ShotSpec; alt: string; sizes: string; className?: string }) {
-  const [x, y, cw, ch] = spec.crop;
   return (
-    <div className={`relative overflow-hidden bg-[#0a0a0a] ${className}`} style={{ aspectRatio: `${cw} / ${ch}` }}>
-      <Image
-        src={spec.src}
-        alt={alt}
-        width={spec.w}
-        height={spec.h}
-        sizes={sizes}
-        className="absolute max-w-none"
-        style={{
-          width: `${(spec.w / cw) * 100}%`,
-          height: "auto",
-          left: `${(-x / cw) * 100}%`,
-          top: `${(-y / ch) * 100}%`,
-        }}
-      />
-    </div>
+    <Image
+      src={spec.src}
+      alt={alt}
+      width={spec.w}
+      height={spec.h}
+      sizes={sizes}
+      className={`h-auto w-full ${className}`}
+    />
   );
 }
 
@@ -1126,7 +1108,7 @@ function AppSection({ t, lang, setLang }: { t: AppCopy; lang: Lang; setLang: (l:
           <Shot
             spec={SHOTS.coach}
             alt={t.coachAlt}
-            sizes="(min-width: 1024px) 1100px, 140vw"
+            sizes="(min-width: 1024px) 740px, 100vw"
             className="rounded-2xl border border-white/10 shadow-[0_30px_120px_rgba(126,34,206,0.25)]"
           />
         </div>
