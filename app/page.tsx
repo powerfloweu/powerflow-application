@@ -989,7 +989,11 @@ const SHOTS: Record<TierKey, [ShotSpec, ShotSpec]> & { coach: ShotSpec } = {
     { src: "/app-shots/training-log.png", w: 1290, h: 2775, crop: PHONE_CROP },
   ],
   second: [
-    { src: "/app-shots/tools.png", w: 1194, h: 2832, crop: [0, 88, 1194, 2118] },
+    // This capture is clipped on the left; a negative x restores the app's
+    // ~50px side margin on the dark container background.
+    // ponytail: padded, not recaptured — swap in a fresh capture of
+    // /demo/athlete#step-18 and use PHONE_CROP once a browser is available.
+    { src: "/app-shots/tools.png", w: 1194, h: 2832, crop: [-52, 88, 1246, 2211] },
     { src: "/app-shots/now-playing.png", w: 1290, h: 2775, crop: PHONE_CROP },
   ],
   pr: [
@@ -1002,7 +1006,7 @@ const SHOTS: Record<TierKey, [ShotSpec, ShotSpec]> & { coach: ShotSpec } = {
 function Shot({ spec, alt, sizes, className = "" }: { spec: ShotSpec; alt: string; sizes: string; className?: string }) {
   const [x, y, cw, ch] = spec.crop;
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio: `${cw} / ${ch}` }}>
+    <div className={`relative overflow-hidden bg-[#0a0a0a] ${className}`} style={{ aspectRatio: `${cw} / ${ch}` }}>
       <Image
         src={spec.src}
         alt={alt}

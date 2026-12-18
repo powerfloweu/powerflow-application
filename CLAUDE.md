@@ -116,9 +116,10 @@ These are the next meaningful features after quick wins are done.
   EN/DE/HU copy in the existing `copy` object; EN/DE/HU pills in the section
   share the form's `lang` state. Form untouched.
 - Screenshots: `public/app-shots/` holds full copies of the guide-assets
-  captures, cropped in CSS by `Shot` (crop boxes in `SHOTS`). The tools shot is
-  still the left-clipped original. Swap in pre-cropped files when a browser is
-  at hand.
+  captures, cropped in CSS by `Shot` (crop boxes in `SHOTS`). The tools capture
+  is clipped on the left; `Shot` pads it back to the app's side margin. A real
+  recapture of /demo/athlete#step-18 is still needed (no browser in the
+  Conductor sandbox).
 - Open: `app/tiers/page.tsx` lists Visualization tools as PR-only (toolTiers
   says Second); `lib/coaches.ts` still lists Kate Cohen-Maher.
 - Cut from origin/main 363a9aa, which still needs migration
