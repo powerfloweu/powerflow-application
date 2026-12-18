@@ -120,8 +120,12 @@ These are the next meaningful features after quick wins are done.
   mockup; the guides keep the originals in `public/guide-assets/`.
 - Open: `app/tiers/page.tsx` lists Visualization tools as PR-only (toolTiers
   says Second); `lib/coaches.ts` still lists Kate Cohen-Maher.
-- Cut from origin/main 363a9aa, which still needs migration
-  `20261105_training_sets.sql` on prod before it can deploy.
+- Follow-up same day (main): from `lg` up each tier is its own row (text left,
+  two phones right at ~270px) so the screenshots are readable and the price
+  stays on one line; both phones in a row share one aspect ratio.
+- Migration `20261105_training_sets.sql` was applied to prod on 2026-12-18 and
+  main (363a9aa) deployed, so set logging, account deletion, `/privacy` and
+  `/terms` (drafts) are live; `set_logging_pilot` is still off for everyone.
 
 ### 2026-11-05 — conductor/e2ab2be0 (pilot set logging)
 - **`training_sets`** table (`supabase/migrations/20261105_training_sets.sql`,

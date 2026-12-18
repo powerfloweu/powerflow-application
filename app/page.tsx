@@ -1043,33 +1043,36 @@ function AppSection({ t, lang, setLang }: { t: AppCopy; lang: Lang; setLang: (l:
           <p className="mx-auto mt-3 max-w-2xl font-saira text-sm text-zinc-400">{t.note}</p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        {/* One tier per row from lg up, so the phone screens stay large enough to read. */}
+        <div className="mt-12 grid gap-6">
           {tierKeys.map((key) => {
             const tier = t.tiers[key];
             return (
               <article
                 key={key}
-                className={`flex flex-col rounded-2xl border bg-surface-section p-5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:p-6 ${
+                className={`flex flex-col rounded-2xl border bg-surface-section p-5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:p-6 lg:grid lg:grid-cols-[5fr_7fr] lg:gap-x-12 lg:p-10 ${
                   key === "pr" ? "border-purple-400/50" : "border-white/5"
                 }`}
               >
-                <h3 className="font-saira text-xl font-extrabold uppercase tracking-[0.16em] text-white">{tier.name}</h3>
-                <p className="mt-1 font-saira text-sm font-semibold text-purple-200">{tier.price}</p>
-                <p className="mt-3 font-saira text-sm text-zinc-300">{tier.description}</p>
-                <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="lg:col-start-1 lg:self-end">
+                  <h3 className="font-saira text-xl font-extrabold uppercase tracking-[0.16em] text-white lg:text-3xl">{tier.name}</h3>
+                  <p className="mt-1 font-saira text-sm font-semibold text-purple-200 lg:mt-2">{tier.price}</p>
+                  <p className="mt-3 font-saira text-sm text-zinc-300 lg:text-base">{tier.description}</p>
+                </div>
+                <div className="mt-5 grid grid-cols-2 items-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:gap-5">
                   {SHOTS[key].map((spec, i) => (
                     <Shot
                       key={spec.src}
                       spec={spec}
                       alt={tier.alts[i]}
-                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 300px, 45vw"
-                      className="rounded-2xl border border-white/10"
+                      sizes="(min-width: 1024px) 290px, (min-width: 640px) 330px, 45vw"
+                      className="aspect-[645/1143] rounded-2xl border border-white/10 object-cover object-top"
                     />
                   ))}
                 </div>
-                <ul className="mt-5 space-y-2">
+                <ul className="mt-5 space-y-2 lg:col-start-1 lg:self-start">
                   {tier.features.map((f) => (
-                    <li key={f} className="flex gap-2 font-saira text-sm text-zinc-200">
+                    <li key={f} className="flex gap-2 font-saira text-sm text-zinc-200 lg:text-base">
                       <span aria-hidden className="text-purple-300">✓</span>
                       <span>{f}</span>
                     </li>
