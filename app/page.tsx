@@ -2,11 +2,50 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
+import { TIER_DESCRIPTIONS } from "@/lib/plan";
+import { PERIOD_PRICES } from "@/lib/stripePricing";
 
 type Lang = "en" | "de" | "hu";
 
+// Amounts come from Stripe pricing ("€9 / month" → "€9") so the home page
+// never drifts from what checkout charges; only the words around them are
+// translated.
+const price = (key: keyof typeof PERIOD_PRICES) => PERIOD_PRICES[key].split(" ")[0];
+const P = {
+  secondMonthly: price("second_monthly"),
+  secondYearly: price("second_yearly"),
+  prMonthly: price("pr_monthly"),
+  pr6mo: price("pr_6mo"),
+  prYearly: price("pr_yearly"),
+};
+
+type TierKey = "opener" | "second" | "pr";
+
+type AppCopy = {
+  navLink: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  note: string;
+  tiers: Record<
+    TierKey,
+    { name: string; price: string; description: string; features: string[]; alts: [string, string] }
+  >;
+  alsoTitle: string;
+  also: { title: string; text: string }[];
+  coachTitle: string;
+  coachText: string;
+  coachAlt: string;
+  coachDemo: string;
+  athleteDemo: string;
+  startFree: string;
+  compareTiers: string;
+};
+
 type CopyEntry = {
+  app: AppCopy;
   heroTagline: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -51,6 +90,78 @@ type CopyEntry = {
 
 const copy: Record<Lang, CopyEntry> = {
   en: {
+    app: {
+      navLink: "See the app",
+      eyebrow: "The PowerFlow app",
+      title: "Three attempts. One app.",
+      lead: "Mental performance training for powerlifters — journal, course, and coaching tools.",
+      note: "The tiers are named after your attempts. Start with your opener, free, and go heavier when you want more. The screens show the app’s demo athlete.",
+      tiers: {
+        opener: {
+          name: "Opener",
+          price: "Free",
+          description: TIER_DESCRIPTIONS.opener,
+          features: [
+            "Daily journal & training log",
+            "Athlete profile with your lifts and meet date",
+            "Check-in reminders",
+            "Relaxation audio: progressive muscle relaxation and autogenic training",
+          ],
+          alts: [
+            "Journal screen with the demo athlete’s entries before and after top sets",
+            "Training log screen answering what went well and what to work on next",
+          ],
+        },
+        second: {
+          name: "Second",
+          price: `${P.secondMonthly} a month · ${P.secondYearly} a year`,
+          description: TIER_DESCRIPTIONS.second,
+          features: [
+            "Everything in Opener",
+            "Squat, bench and deadlift visualizations",
+            "Resource activation and affirmations",
+            "Mental performance scripts",
+            "Voice work sessions",
+            "Psychological test reports",
+          ],
+          alts: [
+            "Tools screen listing the audio library grouped by tier",
+            "Squat visualization playing, with its script shown on screen",
+          ],
+        },
+        pr: {
+          name: "PR",
+          price: `${P.prMonthly} a month · ${P.pr6mo} for 6 months · ${P.prYearly} a year`,
+          description: TIER_DESCRIPTIONS.pr,
+          features: [
+            "Everything in Second",
+            "Barrier work, error correction and competition-day visualization",
+            "16-week mental performance course",
+            "AI coaching chat",
+            "Personalised course plan",
+          ],
+          alts: [
+            "Course screen showing week 3 of the 16-week programme",
+            "AI coach chat answering a question about opener weights",
+          ],
+        },
+      },
+      alsoTitle: "Also inside",
+      also: [
+        { title: "Meet day mode", text: "A competition-day view for your attempts and warm-ups." },
+        { title: "Post-competition reflection", text: "Five questions after your meet, shared with your coach." },
+        { title: "Push reminders", text: "Notifications for check-ins and coach messages." },
+        { title: "EN · DE · HU", text: "The app in English, German and Hungarian." },
+      ],
+      coachTitle: "Coaching a team?",
+      coachText:
+        "The coach dashboard shows who needs attention first. Read journal entries and check-ins, suggest a library tool, and run monthly check-ins.",
+      coachAlt: "Desktop coach dashboard with athlete counts, an invite code and the athletes who need attention",
+      coachDemo: "See the coach demo",
+      athleteDemo: "See the athlete demo",
+      startFree: "Start free",
+      compareTiers: "Compare tiers",
+    },
     heroTagline: "PowerFlow • Mental preparation for powerlifters",
     heroTitle: "Application",
     heroSubtitle:
@@ -108,6 +219,78 @@ const copy: Record<Lang, CopyEntry> = {
       "Something went wrong sending your application — nothing was submitted. Please check your connection and press the button again.",
   },
   de: {
+    app: {
+      navLink: "Zur App",
+      eyebrow: "Die PowerFlow App",
+      title: "Drei Versuche. Eine App.",
+      lead: "Mentales Leistungstraining für Powerlifter — Journal, Kurs und Coaching-Tools.",
+      note: "Die Stufen heißen wie deine Versuche. Starte kostenlos mit deinem Opener und steigere dich, wenn du mehr willst. Die Screens zeigen den Demo-Athleten der App.",
+      tiers: {
+        opener: {
+          name: "Opener",
+          price: "Kostenlos",
+          description: "Halte deine Einheiten im Journal fest und verfolge dein Training.",
+          features: [
+            "Tägliches Journal & Trainingslog",
+            "Athletenprofil mit Bestleistungen und Wettkampfdatum",
+            "Check-in-Erinnerungen",
+            "Entspannungs-Audios: progressive Muskelentspannung und autogenes Training",
+          ],
+          alts: [
+            "Journal mit Einträgen des Demo-Athleten vor und nach den Topsätzen",
+            "Trainingslog mit dem, was gut lief, und dem Fokus für die nächste Einheit",
+          ],
+        },
+        second: {
+          name: "Second",
+          price: `${P.secondMonthly} pro Monat · ${P.secondYearly} pro Jahr`,
+          description: "Das komplette Toolkit für mentale Leistung.",
+          features: [
+            "Alles aus Opener",
+            "Visualisierungen für Kniebeuge, Bankdrücken und Kreuzheben",
+            "Ressourcenaktivierung und Affirmationen",
+            "Mentale Leistungsskripte",
+            "Voice-Work-Sessions",
+            "Auswertungen psychologischer Tests",
+          ],
+          alts: [
+            "Tools-Ansicht mit der Audio-Bibliothek, nach Stufen gruppiert",
+            "Kniebeugen-Visualisierung läuft, das Skript steht auf dem Bildschirm",
+          ],
+        },
+        pr: {
+          name: "PR",
+          price: `${P.prMonthly} pro Monat · ${P.pr6mo} für 6 Monate · ${P.prYearly} pro Jahr`,
+          description: "Alle Tools, der komplette Kurs und dein KI-Coach.",
+          features: [
+            "Alles aus Second",
+            "Barrierearbeit, Fehlerkorrektur und Wettkampftag-Visualisierung",
+            "16-wöchiger Kurs für mentale Leistung",
+            "KI-Coaching-Chat",
+            "Persönlicher Kursplan",
+          ],
+          alts: [
+            "Kursansicht mit Woche 3 des 16-Wochen-Programms",
+            "KI-Coach beantwortet eine Frage zu Opener-Gewichten",
+          ],
+        },
+      },
+      alsoTitle: "Auch dabei",
+      also: [
+        { title: "Meet-Day-Modus", text: "Eine Wettkampftag-Ansicht für deine Versuche und dein Aufwärmen." },
+        { title: "Reflexion nach dem Wettkampf", text: "Fünf Fragen nach deinem Wettkampf, geteilt mit deinem Coach." },
+        { title: "Push-Erinnerungen", text: "Benachrichtigungen für Check-ins und Nachrichten vom Coach." },
+        { title: "EN · DE · HU", text: "Die App auf Englisch, Deutsch und Ungarisch." },
+      ],
+      coachTitle: "Du coachst ein Team?",
+      coachText:
+        "Das Coach-Dashboard zeigt zuerst, wer Aufmerksamkeit braucht. Lies Journaleinträge und Check-ins, schlage ein Tool aus der Bibliothek vor und führe monatliche Check-ins durch.",
+      coachAlt: "Coach-Dashboard am Desktop mit Athletenzahlen, Einladungscode und den Athleten, die Aufmerksamkeit brauchen",
+      coachDemo: "Coach-Demo ansehen",
+      athleteDemo: "Athleten-Demo ansehen",
+      startFree: "Kostenlos starten",
+      compareTiers: "Stufen vergleichen",
+    },
     heroTagline: "PowerFlow • Mentale Vorbereitung für Powerlifter",
     heroTitle: "PowerFlow Bewerbung",
     heroSubtitle:
@@ -165,6 +348,78 @@ const copy: Record<Lang, CopyEntry> = {
       "Beim Senden deiner Bewerbung ist etwas schiefgelaufen — es wurde nichts übermittelt. Prüfe deine Verbindung und klicke erneut.",
   },
   hu: {
+    app: {
+      navLink: "Az app",
+      eyebrow: "A PowerFlow app",
+      title: "Három kísérlet. Egy app.",
+      lead: "Mentális teljesítménytréning erőemelőknek — napló, kurzus és coaching eszközök.",
+      note: "A szintek a versenykísérleteidről kapták a nevüket. Kezdd ingyen az openerrel, és lépj feljebb, amikor többet szeretnél. A képernyőképeken az app demó sportolója látható.",
+      tiers: {
+        opener: {
+          name: "Opener",
+          price: "Ingyenes",
+          description: "Naplózd az edzéseidet, és kövesd a fejlődésedet.",
+          features: [
+            "Napi napló és edzésnapló",
+            "Sportolói profil a legjobb eredményeiddel és a versenyed dátumával",
+            "Check-in emlékeztetők",
+            "Relaxációs hanganyagok: progresszív izomrelaxáció és autogén tréning",
+          ],
+          alts: [
+            "Napló képernyő a demó sportoló bejegyzéseivel a csúcssorozatok előtt és után",
+            "Edzésnapló: mi ment jól, és min dolgozik a következő edzésen",
+          ],
+        },
+        second: {
+          name: "Second",
+          price: `${P.secondMonthly} / hó · ${P.secondYearly} / év`,
+          description: "A teljes mentális teljesítmény eszköztár.",
+          features: [
+            "Minden, ami az Openerben",
+            "Guggolás, fekvenyomás és felhúzás vizualizáció",
+            "Erőforrás-aktiválás és megerősítő mondatok",
+            "Mentális teljesítmény szkriptek",
+            "Hangalapú gyakorlatok",
+            "Pszichológiai tesztek kiértékelése",
+          ],
+          alts: [
+            "Eszközök képernyő a hanganyag-könyvtárral, szintek szerint csoportosítva",
+            "Guggolás vizualizáció lejátszás közben, a szkripttel a képernyőn",
+          ],
+        },
+        pr: {
+          name: "PR",
+          price: `${P.prMonthly} / hó · ${P.pr6mo} / 6 hónap · ${P.prYearly} / év`,
+          description: "Minden eszköz, a teljes kurzus és az AI coachod.",
+          features: [
+            "Minden, ami a Secondban",
+            "Gátmunka, hibajavítás és versenynapi vizualizáció",
+            "16 hetes mentális teljesítmény kurzus",
+            "AI coaching chat",
+            "Személyre szabott kurzusterv",
+          ],
+          alts: [
+            "Kurzus képernyő a 16 hetes program 3. hetével",
+            "Az AI coach válaszol egy kérdésre az opener súlyokról",
+          ],
+        },
+      },
+      alsoTitle: "Ezek is benne vannak",
+      also: [
+        { title: "Versenynap mód", text: "Versenynapi nézet a kísérleteidhez és a bemelegítéshez." },
+        { title: "Verseny utáni reflexió", text: "Öt kérdés a versenyed után, megosztva az edződdel." },
+        { title: "Push emlékeztetők", text: "Értesítések a check-inekről és az edződ üzeneteiről." },
+        { title: "EN · DE · HU", text: "Az app angolul, németül és magyarul." },
+      ],
+      coachTitle: "Csapatot edzel?",
+      coachText:
+        "Az edzői felület elsőként mutatja, kinek van szüksége figyelemre. Olvasd a naplóbejegyzéseket és a check-ineket, javasolj eszközt a könyvtárból, és tarts havi check-ineket.",
+      coachAlt: "Asztali edzői felület a sportolók számával, meghívókóddal és a figyelmet igénylő sportolókkal",
+      coachDemo: "Edzői demó megnyitása",
+      athleteDemo: "Sportolói demó megnyitása",
+      startFree: "Kezdd ingyen",
+      compareTiers: "Szintek összehasonlítása",
+    },
     heroTagline: "PowerFlow • Mentális felkészítés erőemelőknek",
     heroTitle: "PowerFlow Jelentkezés",
     heroSubtitle:
@@ -566,15 +821,25 @@ export default function PowerFlowApplicationPage() {
             <p className="mt-5 max-w-2xl font-saira text-sm text-zinc-100 sm:text-base">
               {t.heroSubtitle}
             </p>
-            <a
-              href="#application-form"
-              className="mt-8 inline-flex items-center justify-center rounded-full bg-purple-500 px-8 py-3 font-saira text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-purple-400"
-            >
-              {t.cta}
-            </a>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a
+                href="#application-form"
+                className="inline-flex items-center justify-center rounded-full bg-purple-500 px-8 py-3 font-saira text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-purple-400"
+              >
+                {t.cta}
+              </a>
+              <a
+                href="#app"
+                className="inline-flex items-center justify-center rounded-full border border-purple-400/60 px-8 py-3 font-saira text-xs font-semibold uppercase tracking-[0.22em] text-purple-100 transition hover:border-purple-300"
+              >
+                {t.app.navLink} ↓
+              </a>
+            </div>
           </div>
         </div>
       </section>
+
+      <AppSection t={t.app} lang={lang} setLang={setLang} />
 
       {/* Intro strip */}
       <section className="border-b border-white/5 bg-surface-base">
@@ -705,6 +970,162 @@ export default function PowerFlowApplicationPage() {
         )}
       </section>
     </div>
+  );
+}
+
+/* --- App section --- */
+
+// Pre-cropped captures of the demo athlete (Alex Morrison) and the demo coach
+// dashboard: no status bar, demo control bar or dev badge.
+type ShotSpec = { src: string; w: number; h: number };
+const SHOTS: Record<TierKey, [ShotSpec, ShotSpec]> & { coach: ShotSpec } = {
+  opener: [
+    { src: "/app-shots/journal.jpg", w: 645, h: 1143 },
+    { src: "/app-shots/training-log.jpg", w: 645, h: 1143 },
+  ],
+  second: [
+    { src: "/app-shots/tools.jpg", w: 645, h: 1172 },
+    { src: "/app-shots/now-playing.jpg", w: 645, h: 1143 },
+  ],
+  pr: [
+    { src: "/app-shots/course.jpg", w: 645, h: 1143 },
+    { src: "/app-shots/coach-ai.jpg", w: 645, h: 1143 },
+  ],
+  coach: { src: "/app-shots/coach-dashboard.jpg", w: 1600, h: 1098 },
+};
+
+function Shot({ spec, alt, sizes, className = "" }: { spec: ShotSpec; alt: string; sizes: string; className?: string }) {
+  return (
+    <Image
+      src={spec.src}
+      alt={alt}
+      width={spec.w}
+      height={spec.h}
+      sizes={sizes}
+      className={`h-auto w-full ${className}`}
+    />
+  );
+}
+
+const LANG_LABELS: Record<Lang, string> = { en: "EN", de: "DE", hu: "HU" };
+
+function AppSection({ t, lang, setLang }: { t: AppCopy; lang: Lang; setLang: (l: Lang) => void }) {
+  const tierKeys: TierKey[] = ["opener", "second", "pr"];
+  return (
+    <section id="app" className="scroll-mt-20 border-b border-white/5 bg-surface-base">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex justify-center gap-2" role="group" aria-label="Language">
+          {(Object.keys(LANG_LABELS) as Lang[]).map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLang(l)}
+              aria-pressed={lang === l}
+              className={`rounded-full border px-3 py-1 font-saira text-[11px] font-semibold tracking-[0.18em] transition ${
+                lang === l
+                  ? "border-purple-400 bg-purple-500/20 text-white"
+                  : "border-zinc-700/80 text-zinc-300 hover:border-purple-400"
+              }`}
+            >
+              {LANG_LABELS[l]}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 text-center">
+          <p className="font-saira text-[11px] font-semibold uppercase tracking-[0.2em] text-purple-200/90 sm:text-xs sm:tracking-[0.28em]">
+            {t.eyebrow}
+          </p>
+          <h2 className="mt-4 font-saira text-3xl font-extrabold uppercase tracking-[0.06em] sm:text-5xl sm:tracking-[0.12em] break-words">
+            {t.title}
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl font-saira text-base text-zinc-100 sm:text-lg">{t.lead}</p>
+          <p className="mx-auto mt-3 max-w-2xl font-saira text-sm text-zinc-400">{t.note}</p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+          {tierKeys.map((key) => {
+            const tier = t.tiers[key];
+            return (
+              <article
+                key={key}
+                className={`flex flex-col rounded-2xl border bg-surface-section p-5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:p-6 ${
+                  key === "pr" ? "border-purple-400/50" : "border-white/5"
+                }`}
+              >
+                <h3 className="font-saira text-xl font-extrabold uppercase tracking-[0.16em] text-white">{tier.name}</h3>
+                <p className="mt-1 font-saira text-sm font-semibold text-purple-200">{tier.price}</p>
+                <p className="mt-3 font-saira text-sm text-zinc-300">{tier.description}</p>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  {SHOTS[key].map((spec, i) => (
+                    <Shot
+                      key={spec.src}
+                      spec={spec}
+                      alt={tier.alts[i]}
+                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 300px, 45vw"
+                      className="rounded-2xl border border-white/10"
+                    />
+                  ))}
+                </div>
+                <ul className="mt-5 space-y-2">
+                  {tier.features.map((f) => (
+                    <li key={f} className="flex gap-2 font-saira text-sm text-zinc-200">
+                      <span aria-hidden className="text-purple-300">✓</span>
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </div>
+
+        <h3 className="mt-14 text-center font-saira text-xs font-semibold uppercase tracking-[0.18em] text-purple-300 sm:tracking-[0.28em]">
+          {t.alsoTitle}
+        </h3>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {t.also.map((a) => (
+            <div key={a.title} className="rounded-2xl border border-white/5 bg-surface-section p-4">
+              <p className="font-saira text-sm font-semibold text-white">{a.title}</p>
+              <p className="mt-1 font-saira text-sm text-zinc-400">{a.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-14 grid items-center gap-8 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <h3 className="font-saira text-2xl font-extrabold uppercase tracking-[0.08em]">{t.coachTitle}</h3>
+            <p className="mt-3 font-saira text-sm text-zinc-300 sm:text-base">{t.coachText}</p>
+            <div className="mt-5 flex flex-col gap-2 font-saira text-sm">
+              <Link href="/demo/coach" className="text-purple-300 underline-offset-4 hover:underline">
+                {t.coachDemo} →
+              </Link>
+              <Link href="/demo/athlete" className="text-purple-300 underline-offset-4 hover:underline">
+                {t.athleteDemo} →
+              </Link>
+            </div>
+          </div>
+          <Shot
+            spec={SHOTS.coach}
+            alt={t.coachAlt}
+            sizes="(min-width: 1024px) 740px, 100vw"
+            className="rounded-2xl border border-white/10 shadow-[0_30px_120px_rgba(126,34,206,0.25)]"
+          />
+        </div>
+
+        <div className="mt-14 flex flex-col items-center gap-4">
+          <Link
+            href="/auth/sign-in"
+            className="inline-flex items-center justify-center rounded-full bg-purple-500 px-10 py-3 font-saira text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-purple-400"
+          >
+            {t.startFree}
+          </Link>
+          <Link href="/tiers" className="font-saira text-sm text-purple-200 underline-offset-4 hover:underline">
+            {t.compareTiers}
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
