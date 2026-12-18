@@ -106,6 +106,24 @@ These are the next meaningful features after quick wins are done.
 
 ## Session log
 
+### 2026-12-18 — conductor/315cb0b9 (App section on the home page)
+- `app/page.tsx`: new `AppSection` (`id="app"`) between the hero and the
+  application form, plus a "See the app ↓" button in the hero. Three tier cards
+  (Opener / Second / PR) with two demo-athlete screenshots each, prices read
+  from `lib/stripePricing.ts`, EN descriptions from `lib/plan.ts`, tool
+  placement per `lib/toolTiers.ts`; "also inside" row; desktop coach dashboard
+  with /demo links; "Start free" → /auth/sign-in, "Compare tiers" → /tiers.
+  EN/DE/HU copy in the existing `copy` object; EN/DE/HU pills in the section
+  share the form's `lang` state. Form untouched.
+- Screenshots: `public/app-shots/` holds full copies of the guide-assets
+  captures, cropped in CSS by `Shot` (crop boxes in `SHOTS`). The tools shot is
+  still the left-clipped original. Swap in pre-cropped files when a browser is
+  at hand.
+- Open: `app/tiers/page.tsx` lists Visualization tools as PR-only (toolTiers
+  says Second); `lib/coaches.ts` still lists Kate Cohen-Maher.
+- Cut from origin/main 363a9aa, which still needs migration
+  `20261105_training_sets.sql` on prod before it can deploy.
+
 ### 2026-11-05 — conductor/e2ab2be0 (pilot set logging)
 - **`training_sets`** table (`supabase/migrations/20261105_training_sets.sql`,
   not yet applied to prod): FK to `training_entries` (cascade) + denormalized
